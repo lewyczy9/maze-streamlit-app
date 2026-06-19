@@ -930,7 +930,10 @@ def reset_game(cell_count, seed, maze_mode="复杂"):
     st.session_state.game_won = False
     st.session_state.just_won = False
 
-    st.session_state.message = f"迷宫已生成（{maze_mode}模式）。点击“开始挑战”后即可移动。"
+    st.session_state.message = (
+        f"迷宫已生成（{maze_mode}模式）。点击“开始挑战”后即可移动。"
+        " 到达终点后，系统会根据你的步数与最短路径进行对比，并给出本局评级。"
+    )
 
     st.session_state.last_algorithm = None
     st.session_state.last_path = []
@@ -1146,7 +1149,7 @@ def render_keyboard_controls():
 # =========================================================
 # 7. 页面标题与项目介绍
 # =========================================================
-st.title("🧩 迷宫生成与自动寻路可视化器")
+st.title("🧩 玩转迷宫：寻路算法可视化学习")
 
 st.markdown(
     """
@@ -1154,22 +1157,28 @@ st.markdown(
         <div class="hero-kicker">Interactive Maze & Search Algorithm Lab</div>
         <div class="hero-title">用迷宫游戏理解 BFS、DFS 和 A* 搜索算法</div>
         <p class="hero-copy">
-        这个网页应用可以随机生成迷宫，让用户手动挑战从绿色起点走到红色终点；
-        同时也可以调用 BFS、DFS 和 A* 三种经典搜索算法自动寻找路径。
-        用户既可以把它当作一个迷宫小游戏，也可以通过路径可视化、算法对比和学习资料，
-        直观理解不同搜索算法在“找路”问题中的思路和效率差异。
+        这个网页应用以迷宫游戏作为学习场景。用户可以先手动挑战迷宫，从绿色起点走到红色终点；
+        也可以调用 BFS、DFS 和 A* 三种搜索算法自动寻找路径。通过比较路径长度、访问节点数、
+        非路径探索节点和搜索效率，用户可以在玩游戏的同时观察不同寻路算法的相同点和差异。
+        此外，页面还设置了算法介绍和推荐资源栏目，整理了相关视频、学习网站和书籍链接，
+        方便用户在体验项目后继续深入学习。
         </p>
         <p class="hero-copy">
         左侧可以调整迷宫规模、随机种子和难度模式；手动挑战中可以用方向键、
-        WASD 或按钮控制蓝色圆点移动；自动寻路和算法对比模块会展示算法找到的路径、
-        访问过的节点、非路径探索节点、搜索效率和运行时间。
+        WASD 或按钮控制蓝色圆点移动。自动寻路和算法对比模块会展示算法找到的路径、
+        访问过的节点、非路径探索节点、搜索效率和运行时间，帮助用户更直观地理解
+        BFS、DFS 和 A* 在迷宫寻路中的表现。
         </p>
-        <div class="hero-stats">
-            <div class="hero-stat"><strong>Maze Game</strong><span>手动挑战随机迷宫</span></div>
-            <div class="hero-stat"><strong>Two Modes</strong><span>简单 / 复杂难度可选</span></div>
-            <div class="hero-stat"><strong>Algorithms</strong><span>BFS / DFS / A*</span></div>
-            <div class="hero-stat"><strong>Learning Tool</strong><span>算法介绍与推荐资源</span></div>
-        </div>
+        <p class="hero-copy">
+        <strong>希望你在体验迷宫游戏乐趣的同时，也能更直观地学习和理解 DFS、BFS 与 A* 这三种搜索算法；推荐资源栏目中也整合了相关学习网站、视频和书籍，方便进一步学习。</strong>
+        </p>
+
+<div class="hero-stats">
+    <div class="hero-stat"><strong>Maze Game</strong><span>手动挑战随机迷宫</span></div>
+    <div class="hero-stat"><strong>Two Modes</strong><span>简单 / 复杂难度可选</span></div>
+    <div class="hero-stat"><strong>Algorithms</strong><span>BFS / DFS / A*</span></div>
+    <div class="hero-stat"><strong>Learning Tool</strong><span>算法介绍与推荐资源</span></div>
+</div>
     </div>
     """,
     unsafe_allow_html=True
@@ -1195,6 +1204,10 @@ seed = st.sidebar.number_input(
     max_value=999999,
     value=42,
     step=1
+)
+
+st.sidebar.caption(
+    "在选择迷宫规模后，可以通过调整随机种子生成不同样式的迷宫；相同种子会生成相同迷宫，方便重复挑战和算法对比。"
 )
 
 maze_mode = st.sidebar.selectbox(
@@ -1312,7 +1325,7 @@ with tab1:
 
     st.markdown("### 当前迷宫与操作区")
     st.markdown(
-        '<div class="panel-note">左侧为迷宫地图，蓝色圆点代表玩家位置；可用方向键 / WASD 或右侧按钮移动。</div>',
+        '<div class="panel-note">左侧为迷宫地图，蓝色圆点代表玩家位置；可用方向键 / WASD 或右侧按钮移动。通关后，系统会用 BFS 计算理论最短路径，并根据你的实际步数给出 S / A / B / C 本局评级。</div>',
         unsafe_allow_html=True
     )
 
